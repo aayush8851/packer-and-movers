@@ -1,11 +1,14 @@
 import { GoogleGenAI } from "@google/genai";
 
-// Fix: Initialize GoogleGenAI with process.env.API_KEY directly as per guidelines
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Fix: Initialize with fallback to prevent crash during module evaluation
+const apiKey = process.env.API_KEY || "";
+const ai = new GoogleGenAI({ apiKey });
 
 export const analyzeInventory = async (itemsList: string, from: string, to: string): Promise<string> => {
-  if (!process.env.API_KEY) {
-    return "API Key not configured. Unable to perform AI analysis.";
+  // Check if key is present before making the call
+  if (!apiKey) {
+    console.warn("API Key missing. Please configure API_KEY in Netlify environment variables.");
+    return "AI analysis unavailable (API configuration missing).";
   }
 
   try {

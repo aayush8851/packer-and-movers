@@ -9,8 +9,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     define: {
       // This enables process.env.API_KEY to work in the client-side code
-      // It replaces the string 'process.env.API_KEY' with the actual value during build
-      'process.env.API_KEY': JSON.stringify(env.API_KEY || process.env.API_KEY),
+      // We add || '' to ensure it doesn't become undefined which breaks the build replacement
+      'process.env.API_KEY': JSON.stringify(env.API_KEY || process.env.API_KEY || ''),
     },
   };
 });
