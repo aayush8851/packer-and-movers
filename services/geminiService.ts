@@ -1,17 +1,20 @@
 import { GoogleGenAI } from "@google/genai";
 
-// Fix: Initialize with fallback to prevent crash during module evaluation
-const apiKey = process.env.API_KEY || "";
-const ai = new GoogleGenAI({ apiKey });
-
 export const analyzeInventory = async (itemsList: string, from: string, to: string): Promise<string> => {
-  // Check if key is present before making the call
+  // Access process.env.API_KEY directly inside the function.
+  // This prevents the "ApiError: API key must be set" from crashing the app at startup
+  // if the key is empty or undefined during the initial bundle evaluation.
+  const apiKey = process.env.API_KEY;
+
   if (!apiKey) {
     console.warn("API Key missing. Please configure API_KEY in Netlify environment variables.");
-    return "AI analysis unavailable (API configuration missing).";
+    return "AI analysis unavailable (API Key not configured in Netlify).";
   }
 
   try {
+    // Initialize the client only when requested and when we know we have a key
+    const ai = new GoogleGenAI({ apiKey });
+
     const prompt = `
       You are an expert moving consultant for "Home Town Packer and Movers".
       Analyze the following moving details:
@@ -29,7 +32,6 @@ export const analyzeInventory = async (itemsList: string, from: string, to: stri
       Keep the tone professional and helpful for the admin. Max 150 words.
     `;
 
-    // Fix: Use correct method ai.models.generateContent
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
